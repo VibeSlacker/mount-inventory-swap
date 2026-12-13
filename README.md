@@ -1,15 +1,37 @@
-# Tap E opens mount inventory (Conan Exiles Enhanced)
-Status: v2, Windows client / single player only. NOT yet tested in game. Installed on this PC 2026-12-12.
-Change: BaseNPC.ShouldMountWhenInteract always returns false (4 bytes). Radial "Mount" is vanilla.
-v1 (retoc to-zen of the whole file) made all followers vanish in game: it dropped 10 of 66 package imports.
-Never rebuild BaseNPC with to-zen. v2 takes the game's original zen chunk, patches the 4 bytes, and copies the
-original import list into the container header (tools/fix.py, tools/hdr.py, then retoc pack-raw).
-Verified: reading v2 back gives the original file except those 4 bytes.
-Server versions (WindowsServer, LinuxServer) are not built. Rebuild after any game update.
-save-backup-*/ = saves copied 2026-12-12 before removing v1.
+# Tap E Opens Mount Inventory (Conan Exiles Enhanced)
 
-After packing, run `tools/pad.py <utoc> <ucas>`: the game fails to mount the container if the last block is not
-padded to 16 bytes. The first v2 package failed this way ("Unknown mount error"). The padded package in `dist/`
-has not been loaded in game yet.
+Version 1.0.0.
 
-The scripts were written against one scratch folder layout (`rt/`, `mod/`); adjust paths before rebuilding.
+- **Tap E** on your saddled mount opens its inventory. It no longer mounts you.
+- **Mount** from the hold-E radial menu ("Mount").
+
+## Install
+The server and every player need the same `TapOpensInventory.pak`.
+
+1. Download the zip from the [Releases page](../../releases/latest) and unzip it.
+2. Put `TapOpensInventory.pak` in `ConanSandbox/Mods/` (game folder, or server folder).
+3. Add a line `*TapOpensInventory.pak` to `ConanSandbox/Mods/modlist.txt` (create the file if it is missing).
+   If the short name does not load, use the full path to the pak.
+4. Restart. Server owners: back up your save database first.
+
+To remove it, delete the line from `modlist.txt` and restart.
+
+## Status
+- Single player on Windows: tested in game, works.
+- Linux dedicated server: the mod loads and the map starts. Tap E has not been tested in multiplayer.
+- Windows dedicated server: built, never run.
+
+## Compatibility
+Replaces the game's `BaseNPC` blueprint, so it conflicts with any other mod that replaces it.
+A game update that changes `BaseNPC` needs a rebuild; remove the mod after an update until then.
+
+## What it changes
+`BaseNPC.ShouldMountWhenInteract` always returns false: 4 bytes, patched into each platform's original cooked file.
+The package is a modified copy of a Funcom game asset. Unofficial, not affiliated with Funcom.
+
+## Rebuild
+`tools/build.py <Paks dir> <Windows|WindowsServer|LinuxServer> <work dir> <out dir>` per platform, then
+`tools/package.py` and `repak pack --version V11 --mount-point ../../../ConanSandbox/Mods/`.
+The work dir holds `retoc.exe` (UE5.8 fork) and `oo2core_9_win64.dll`. Each platform folder also needs a `.pak`
+holding an empty `Content/Mods/TapOpensInventory/AssetRegistry.bin`, plus `modinfo.json`; copy them from a release.
+Do not rebuild `BaseNPC` with `retoc to-zen`: it drops package imports and followers disappear in game.
