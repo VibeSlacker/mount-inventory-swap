@@ -47,10 +47,17 @@ hdr=t[:28]+struct.pack('<IIIII',16+len(imps),nimp,16,0,so)+imps+t[32+L:]
 open(w('raw','chunks',CHUNK),'wb').write(patched)
 open(w('raw','chunks','953c07956413af3500000006'),'wb').write(hdr)
 json.dump({"chunk_paths":{CHUNK:"../../../ConanSandbox"+NPC},"version":"ReplaceIoChunkHashWithIoHash","mount_point":"../../../"},open(w('raw','manifest.json'),'w'))
-name='TapOpensInventory-'+plat
-retoc('pack-raw',z('raw'),z(name+'.utoc'),'--container-name',name)
+name='MountInventorySwap-'+plat
+def pack(): retoc('pack-raw',z('raw'),z(name+'.utoc'),'--container-name',name)
+pack()
+# the header chunk must carry this container's own id, which retoc derives from the name (utoc offset 56)
+cid=open(w(name+'.utoc'),'rb').read()[56:64]
+os.remove(w('raw','chunks','953c07956413af3500000006'))
+open(w('raw','chunks',cid.hex()+'00000006'),'wb').write(hdr[:8]+cid+hdr[16:])
+pack()
 subprocess.run([sys.executable,'-I',HERE+'/pad.py',w(name+'.utoc'),w(name+'.ucas')],check=True)
 # 4. check: verify the container and read the asset back
+assert cid.hex()+'00000006' in retoc('list',z(name+'.utoc'))
 retoc('verify',z(name+'.utoc'))
 retoc('get',z(name+'.utoc'),CHUNK,z('back.chunk'))
 back=open(w('back.chunk'),'rb').read()
