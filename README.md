@@ -1,5 +1,7 @@
 # Mount and Inventory Swap (Conan Exiles Enhanced)
 
+**Check out [EzSpawn](https://ezspawn.com), AI-managed game server hosting.**
+
 Version 1.1.0. Formerly "Tap E Opens Mount Inventory".
 
 - **Tap E** on your saddled mount opens its inventory. It no longer mounts you.
