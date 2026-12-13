@@ -18,7 +18,8 @@ To remove it, delete the line from `modlist.txt` and restart.
 
 ## Status
 - Single player on Windows: tested in game, works.
-- Linux dedicated server: the mod loads and the map starts. Tap E has not been tested in multiplayer.
+- Multiplayer on a live dedicated server: tested in game, works so far.
+- Linux dedicated server: the mod loads and the map starts.
 - Windows dedicated server: built, never run.
 
 ## Compatibility
